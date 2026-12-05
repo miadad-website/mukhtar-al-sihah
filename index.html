@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#0b3b2e" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon-192.png" sizes="192x192" />
+<title>مختار الصحاح — البحث بالجذر (Offline)</title>
+<style>
+  @font-face {
+    font-family: 'AmiriLocal';
+    src: url('./fonts/Amiri-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'AmiriLocal';
+    src: url('./fonts/Amiri-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root{
+    --bg: #f6f3ec;
+    --card: #ffffff;
+    --ink: #17201c;
+    --muted: #5c6b63;
+    --accent: #0b3b2e;
+    --accent-2: #145a46;
+    --line: #e2ddd2;
+    --soft: #eef4f1;
+    --shadow: 0 8px 24px rgba(11,59,46,.07);
+    --radius: 14px;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink); }
+  body{
+    font-family: 'AmiriLocal', 'Traditional Arabic', serif;
+    line-height: 1.9;
+    font-size: 19px;
+  }
+
+  .wrap{
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  .topbar{
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .topbar h1{
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .topbar p{
+    margin: 0;
+    color: rgba(255,255,255,.88);
+    font-size: 15px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .search-panel{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+
+  .search-row{
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .search-input{
+    flex: 1;
+    height: 52px;
+    padding: 0 16px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    font-family: 'AmiriLocal', serif;
+    font-size: 24px;
+    color: var(--ink);
+    background: #fcfbf8;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-input:focus{
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(11,59,46,.12);
+    background: #fff;
+  }
+
+  .btn{
+    height: 52px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover{ background: var(--accent-2); }
+  .btn.secondary{
+    background: #efeae0;
+    color: var(--ink);
+  }
+  .btn.secondary:hover{ background: #e4ddd0; }
+
+  .meta-bar{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    color: var(--muted);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .quick-roots{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip{
+    border: 1px solid var(--line);
+    background: var(--soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 3px 11px;
+    font-size: 16px;
+    font-family: 'AmiriLocal', serif;
+    cursor: pointer;
+  }
+  .chip:hover{
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .status{
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1px solid #d4e3dc;
+    color: var(--accent);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .status.error{
+    background: #fdf2f2;
+    border-color: #f3c6c6;
+    color: #991b1b;
+  }
+
+  .results{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .entry-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+  }
+
+  .entry-head{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .root-title{
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .badges{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+  }
+  .badge{
+    background: var(--soft);
+    color: var(--accent);
+    border: 1px solid #d5e4dd;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .entry-text{
+    font-size: 21px;
+    line-height: 2.05;
+    color: var(--ink);
+    white-space: pre-line;
+  }
+
+  .empty{
+    text-align: center;
+    padding: 36px 20px;
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  @media (max-width: 600px){
+    .topbar h1{ font-size: 23px; }
+    .search-row{ flex-wrap: wrap; }
+    .search-input{ width: 100%; flex: none; }
+    .btn{ flex: 1; }
+    body{ font-size: 18px; }
+    .entry-text{ font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>مختار الصحاح</h1>
+    <p>بحث فوري بالجذر — يعمل بالكامل بدون إنترنت بعد التحميل الأول</p>
+  </div>
+
+  <div class="search-panel">
+    <div class="search-row">
+      <input
+        id="q"
+        class="search-input"
+        type="search"
+        placeholder="اكتب الجذر مثل: ك ت ب أو كتب أو علم"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <button id="clearBtn" class="btn secondary" type="button">مسح</button>
+    </div>
+
+    <div class="meta-bar">
+      <div class="quick-roots">
+        <span>جذور سريعة:</span>
+        <button class="chip" type="button" data-root="كتب">كتب</button>
+        <button class="chip" type="button" data-root="علم">علم</button>
+        <button class="chip" type="button" data-root="خرج">خرج</button>
+        <button class="chip" type="button" data-root="نصر">نصر</button>
+        <button class="chip" type="button" data-root="قول">قول</button>
+      </div>
+      <div id="stats">جاري تحميل البيانات...</div>
+    </div>
+  </div>
+
+  <div id="status" class="status">جاري تحميل قاعدة بيانات مختار الصحاح...</div>
+  <div id="results" class="results"></div>
+</div>
+
+<script>
+const DATA_URL = './data/mukhtar_entries.json';
+
+let ENTRIES = [];
+
+function normalizeArabic(str) {
+  if (!str) return '';
+  return String(str)
+    .normalize('NFC')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/\u0640/g, '')
+    .replace(/[إأآا]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, '')
+    .trim();
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getRootText(item) {
+  return (
+    item.headword ||
+    item.headword_key ||
+    item.root ||
+    item.lemma ||
+    item.title ||
+    item.word ||
+    ''
+  );
+}
+
+function getBodyText(item) {
+  return (
+    item.definition ||
+    item.text ||
+    item.content ||
+    item.body ||
+    ''
+  );
+}
+
+function isBookMetaEntry(item, index) {
+  const root = String(getRootText(item) || '').trim();
+  const body = String(getBodyText(item) || '');
+
+  const looksLikeMeta =
+    body.includes('الكتاب : مختار الصحاح') ||
+    body.includes('المؤلف : زين الدين') ||
+    body.includes('تاريخ النشر بالشاملة') ||
+    body.includes('ترقيم الكتاب موافق للمطبوع') ||
+    body.includes('مفاتيح الحكم ومصابيح الظلم') ||
+    body.includes('هذا مختصر في علم اللغة');
+
+  if (!root && looksLikeMeta) return true;
+  if (
+    index < 5 &&
+    !root &&
+    (body.includes('القسم: الغريب والمعاجم') || body.includes('قال العبد المفتقر'))
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getPageLabel(item) {
+  if (Array.isArray(item.pages) && item.pages.length) {
+    return item.pages.join(' ، ');
+  }
+  return item.page || item.pg || '';
+}
+
+function buildEntryCard(item, idx) {
+  const rootRaw = String(getRootText(item) || '').trim();
+  const bodyDisplay = getBodyText(item);
+  const bab = item.bab || item.chapter || '';
+  const page = getPageLabel(item);
+
+  const rootDisplay = rootRaw || `إحالة #${item.id || idx + 1}`;
+
+  const badges = [
+    bab ? `<span class="badge">${escapeHtml(bab)}</span>` : '',
+    page ? `<span class="badge">${escapeHtml(page)}</span>` : ''
+  ].filter(Boolean).join('');
+
+  return `
+    <article class="entry-card">
+      <div class="entry-head">
+        <div class="root-title">${escapeHtml(rootDisplay)}</div>
+        <div class="badges">${badges}</div>
+      </div>
+      <div class="entry-text">${escapeHtml(bodyDisplay)}</div>
+    </article>
+  `;
+}
+
+function isExactRootMatch(item, qNorm) {
+  const candidates = [
+    item.headword,
+    item.headword_key,
+    item.root,
+    item.lemma,
+    item.title,
+    item.word
+  ];
+
+  for (const val of candidates) {
+    if (!val) continue;
+    const norm = normalizeArabic(val);
+    if (norm && norm === qNorm) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function renderResults(query) {
+  const resultsEl = document.getElementById('results');
+  const statusEl = document.getElementById('status');
+  const qNorm = normalizeArabic(query);
+
+  if (!ENTRIES.length) return;
+
+  const cleanEntries = ENTRIES
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item, idx }) => !isBookMetaEntry(item, idx));
+
+  if (!qNorm) {
+    statusEl.className = 'status';
+    statusEl.textContent = `تم تحميل ${cleanEntries.length.toLocaleString('ar-EG')} مادة. اكتب جذراً في مربع البحث للبدء.`;
+    resultsEl.innerHTML = '';
+    return;
+  }
+
+  const exactMatches = cleanEntries.filter(({ item }) => isExactRootMatch(item, qNorm));
+
+  statusEl.className = 'status';
+  if (!exactMatches.length) {
+    statusEl.textContent = `لا توجد مادة مطابقة تماماً للجذر "${query}".`;
+    resultsEl.innerHTML = `<div class="empty">لم يتم العثور على تطابق تام للجذر <strong>${escapeHtml(query)}</strong></div>`;
+    return;
+  }
+
+  statusEl.textContent = `تم العثور على ${exactMatches.length.toLocaleString('ar-EG')} مادة مطابقة تماماً للجذر.`;
+
+  resultsEl.innerHTML = exactMatches
+    .map(({ item, idx }) => buildEntryCard(item, idx))
+    .join('');
+}
+
+async function initApp() {
+  const statusEl = document.getElementById('status');
+  const statsEl = document.getElementById('stats');
+  const inputEl = document.getElementById('q');
+  const clearBtn = document.getElementById('clearBtn');
+
+  try {
+    const res = await fetch(DATA_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    ENTRIES = Array.isArray(data) ? data : (data.entries || data.items || []);
+    if (!Array.isArray(ENTRIES) || !ENTRIES.length) {
+      throw new Error('ملف البيانات فارغ أو غير صالح');
+    }
+
+    const totalClean = ENTRIES.filter((item, idx) => !isBookMetaEntry(item, idx)).length;
+
+    statsEl.textContent = `${totalClean.toLocaleString('ar-EG')} مادة جاهزة`;
+    statusEl.className = 'status';
+    statusEl.textContent = 'جاهز للبحث بدون إنترنت. اكتب الجذر المطلوب.';
+
+    inputEl.addEventListener('input', () => renderResults(inputEl.value));
+
+    clearBtn.addEventListener('click', () => {
+      inputEl.value = '';
+      inputEl.focus();
+      renderResults('');
+    });
+
+    document.querySelectorAll('.chip[data-root]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const r = chip.getAttribute('data-root') || '';
+        inputEl.value = r;
+        renderResults(r);
+      });
+    });
+
+    if (inputEl.value.trim()) {
+      renderResults(inputEl.value);
+    }
+  } catch (err) {
+    console.error(err);
+    statsEl.textContent = 'خطأ في التحميل';
+    statusEl.className = 'status error';
+    statusEl.textContent = `تعذر تحميل ملف البيانات (${DATA_URL}): ${err.message}`;
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.error('Service Worker registration failed:', err);
+    });
+  });
+}
+
+initApp();
+</script>
+</body>
+</html>
