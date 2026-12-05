@@ -70,6 +70,18 @@
     font-family: system-ui, -apple-system, sans-serif;
   }
 
+  .creator-credit{
+    text-align: center;
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,.18);
+    color: rgba(255,255,255,.92);
+    font-size: 13px;
+    letter-spacing: .3px;
+    direction: ltr;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
   .search-panel{
     background: var(--card);
     border: 1px solid var(--line);
@@ -127,7 +139,7 @@
   .meta-bar{
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 10px;
     margin-top: 12px;
@@ -136,28 +148,6 @@
     font-size: 14px;
     color: var(--muted);
     font-family: system-ui, -apple-system, sans-serif;
-  }
-
-  .quick-roots{
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-  .chip{
-    border: 1px solid var(--line);
-    background: var(--soft);
-    color: var(--accent);
-    border-radius: 999px;
-    padding: 3px 11px;
-    font-size: 16px;
-    font-family: 'AmiriLocal', serif;
-    cursor: pointer;
-  }
-  .chip:hover{
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
   }
 
   .status{
@@ -254,6 +244,7 @@
   <div class="topbar">
     <h1>مختار الصحاح</h1>
     <p>بحث فوري بالجذر — يعمل بالكامل بدون إنترنت بعد التحميل الأول</p>
+    <div class="creator-credit">Developed By Miadad Haque</div>
   </div>
 
   <div class="search-panel">
@@ -271,14 +262,6 @@
     </div>
 
     <div class="meta-bar">
-      <div class="quick-roots">
-        <span>جذور سريعة:</span>
-        <button class="chip" type="button" data-root="كتب">كتب</button>
-        <button class="chip" type="button" data-root="علم">علم</button>
-        <button class="chip" type="button" data-root="خرج">خرج</button>
-        <button class="chip" type="button" data-root="نصر">نصر</button>
-        <button class="chip" type="button" data-root="قول">قول</button>
-      </div>
       <div id="stats">جاري تحميل البيانات...</div>
     </div>
   </div>
@@ -474,14 +457,6 @@ async function initApp() {
       inputEl.value = '';
       inputEl.focus();
       renderResults('');
-    });
-
-    document.querySelectorAll('.chip[data-root]').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const r = chip.getAttribute('data-root') || '';
-        inputEl.value = r;
-        renderResults(r);
-      });
     });
 
     if (inputEl.value.trim()) {
